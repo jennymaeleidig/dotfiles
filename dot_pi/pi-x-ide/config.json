@@ -1,5 +1,4 @@
 {
-  "status_display": "statusline",
   "contextPlacement": "append",
   "env": {
     "PI_X_IDE_AUTO_INSTALL": "true"

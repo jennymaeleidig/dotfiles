@@ -18,6 +18,7 @@ The *rules* governing `.chezmoiscripts/` live in `docs/adr/0001-script-phases-an
 | before_20 | apt-packages | `run_onchange_before_` | Linux GUI/host packages via apt, hash-gated on `packages/apt-ubuntu.txt`. |
 | before_25 | linux-gui-apps | `run_onchange_before_` | Snaps and flatpaks (`packages/snap-linux.txt`, `packages/flatpak-linux.txt`). Slot 25, after apt: sudo's timestamp is still warm from 20 and snap install is user-scoped after first setup. |
 | after_20 | macos-bash | `run_onchange_after_` | The bash binary is installed by the Brewfile in the before_ phase, so this cannot be before_; it reads nothing chezmoi writes, so after_20 (ahead of 30) is the right slot. |
+| after_22 | macos-window-corners | plain `run_after_` | Writes two global AppKit defaults and reads no target. Plain rather than `run_onchange_` so a macOS upgrade that resets the global domain is corrected on the next apply. |
 | after_30 | setup-mise-tools | `run_onchange_after_` | Reads `~/.config/mise/config.toml`, a target: must be after_ or the config is absent on a fresh host. Hash-gated on the config file. |
 | after_40 | pi-coding-agent | `run_onchange_after_` | Needs mise (after_30) for pnpm; pins `PI_VERSION` in the script as its own manifest hash. |
 | after_50 | tidal | `run_onchange_after_` (darwin only) | Needs brew's ghc/cabal from the before_ phase; `TIDAL_VERSION` is the manifest hash. |

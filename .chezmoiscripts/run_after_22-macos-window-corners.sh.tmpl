@@ -1,0 +1,41 @@
+#!/bin/bash
+set -euo pipefail
+
+# AppKit derives every window corner from a hidden global default. Override 1
+# covers normal windows, sheets and alerts; override 2 covers utility windows
+# and panels. A radius of 0 is read as "no override", so the sharp value is the
+# smallest positive float.
+#
+# Plain run_after_, not run_onchange_: a macOS upgrade can reset the global
+# domain, and a hash-gated script would then stay skipped. Rewriting two floats
+# every apply is cheap and converges.
+#
+# Each process caches the radius once, so running apps keep their old corners
+# until they are relaunched; Finder picks it up on `killall Finder`.
+if [ "$(uname -s)" != Darwin ]; then
+	exit 0
+fi
+
+DEFAULTS=/usr/bin/defaults
+AWK=/usr/bin/awk
+readonly RADIUS=1.4e-45
+
+# defaults read prints the float32 round-trip (1.401298e-45), so compare
+# numerically instead of against the literal above. Any tiny positive value is
+# sharp; zero is the unset value.
+is_sharp() {
+	local current
+	current="$("$DEFAULTS" read -g "$1" 2>/dev/null || true)"
+	[ -n "$current" ] || return 1
+	"$AWK" -v value="$current" 'BEGIN { exit !(value > 0 && value < 1e-40) }'
+}
+
+if is_sharp NSConvolutionOverride1 && is_sharp NSConvolutionOverride2; then
+	exit 0
+fi
+
+for key in NSConvolutionOverride1 NSConvolutionOverride2; do
+	"$DEFAULTS" write -g "$key" -float "$RADIUS"
+done
+
+echo "==> window corners: sharp (relaunch running apps to apply)"

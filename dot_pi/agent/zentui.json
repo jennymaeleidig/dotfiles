@@ -3,9 +3,6 @@
     "editor": {
       "enabled": true,
       "style": "minimalist",
-      "customValueColors": {
-        "pi-lens-status:lsp": ""
-      },
       "styles": {
         "minimalist": {
           "variables": {
@@ -14,9 +11,10 @@
             "lens": "pi-lens-status:lsp",
             "issues": "pi-lens-status:issues"
           },
+          "extensionColorMode": "zentui",
           "formats": {
             "bottomLeft": "$cwd$join_sep($git_branch)",
-            "bottomRight": "$ide$join_sep$lens$join_sep$issues$join_sep$vim"
+            "bottomRight": "$ide$join_sep$vim"
           },
           "pathDisplay": "compact",
           "contextFormat": "percent-total",

@@ -26,15 +26,14 @@
   "action": {
     "enabled": true,
     {{- /*
-      "read" is here only so pathRules can see the read tool: a path rule is
-      inert unless its surface is inspected. Reads of any other path therefore
-      reach the ask gate and cost a Jev request each.
+      bash is the only inspected surface. File content arrives as shell writes,
+      and a path rule matches a path named in the command.
     */}}
-    "tools": ["bash", "write", "edit", "read"],
+    "tools": ["bash"],
     {{- /*
       A deny path rule blocks before the judge runs, so a hit costs nothing.
-      tools ["*"] reaches both the file tools and shell commands; access
-      "none" means any touch, and on the command surface a mere mention counts.
+      tools ["*"] reaches shell commands; access "none" means any touch, and on
+      the command surface a mere mention counts.
     */}}
     "pathRules": [
       {
